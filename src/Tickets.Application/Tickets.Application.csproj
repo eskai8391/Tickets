@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aplicación: servicios (casos de uso) e interfaces que la infraestructura implementa. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Tickets.Domain\Tickets.Domain.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Options" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+</Project>

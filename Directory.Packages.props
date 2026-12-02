@@ -1,0 +1,16 @@
+<Project>
+  <!-- Versiones centralizadas: los .csproj solo dicen QUÉ paquete, aquí se dice QUÉ versión -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="9.0.23" />
+    <PackageVersion Include="System.DirectoryServices.Protocols" Version="9.0.23" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="9.10.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="coverlet.collector" Version="6.0.4" />
+  </ItemGroup>
+</Project>

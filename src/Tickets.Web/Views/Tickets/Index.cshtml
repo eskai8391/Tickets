@@ -1,0 +1,63 @@
+@model ListaTicketsViewModel
+@{ ViewData["Title"] = "Tickets"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 mb-0">Tickets</h1>
+    @if (Model.PuedeCrear)
+    {
+        <a asp-action="Crear" class="btn btn-primary">Nuevo ticket</a>
+    }
+</div>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-auto">
+        <label class="form-label small mb-0" for="estado">Estado</label>
+        <select name="estado" id="estado" class="form-select form-select-sm">
+            <option value="">Todos</option>
+            @foreach (var e in Enum.GetValues<EstadoTicket>())
+            {
+                <option value="@e" selected="@(Model.Estado == e)">@e.Texto()</option>
+            }
+        </select>
+    </div>
+    <div class="col-auto form-check ms-2">
+        <input class="form-check-input" type="checkbox" name="vencidos" value="true" id="vencidos" checked="@Model.SoloVencidos" />
+        <label class="form-check-label" for="vencidos">Solo vencidos</label>
+    </div>
+    <div class="col-auto"><button class="btn btn-outline-secondary btn-sm">Filtrar</button></div>
+</form>
+
+@if (Model.Tickets.Count == 0)
+{
+    <p class="text-muted">No hay tickets.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>#</th><th>Título</th><th>Estado</th><th>Área</th><th>Creador</th><th>Ejecutor</th><th>Vence</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var t in Model.Tickets)
+                {
+                    <tr>
+                        <td><a asp-action="Detalle" asp-route-id="@t.Id">@t.Id</a></td>
+                        <td>
+                            <a asp-action="Detalle" asp-route-id="@t.Id">@t.Titulo</a>
+                            @if (t.Reaperturas > 0) { <span class="badge text-bg-warning ms-1">Reabierto ×@t.Reaperturas</span> }
+                        </td>
+                        <td><span class="badge text-bg-@t.Estado.Color()">@t.Estado.Texto()</span></td>
+                        <td>@(t.Area ?? "—")</td>
+                        <td>@t.Creador</td>
+                        <td>@(t.Ejecutor ?? "—")</td>
+                        <td>
+                            @t.VenceEn.Local()
+                            @if (t.Vencido) { <span class="badge text-bg-danger ms-1">Vencido</span> }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

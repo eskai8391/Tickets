@@ -1,0 +1,3 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Dominio: entidades y reglas de negocio. No depende de nada (ni EF, ni ASP.NET). -->
+</Project>

@@ -1,0 +1,27 @@
+@model CrearTicketViewModel
+@{ ViewData["Title"] = "Nuevo ticket"; }
+
+<h1 class="h4 mb-3">Nuevo ticket</h1>
+
+<form asp-action="Crear" method="post" enctype="multipart/form-data" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="mb-3">
+        <label asp-for="Titulo" class="form-label"></label>
+        <input asp-for="Titulo" class="form-control" />
+        <span asp-validation-for="Titulo" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Descripcion" class="form-label"></label>
+        <textarea asp-for="Descripcion" rows="6" class="form-control"></textarea>
+        <span asp-validation-for="Descripcion" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Evidencias" class="form-label"></label>
+        <input asp-for="Evidencias" type="file" multiple class="form-control" accept="@ViewBag.Extensiones" />
+        <div class="form-text">Permitidos: @ViewBag.Extensiones</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Crear</button>
+    <a asp-action="Index" class="btn btn-link">Cancelar</a>
+</form>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

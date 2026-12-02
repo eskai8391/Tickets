@@ -1,0 +1,120 @@
+@model DetalleTicketViewModel
+@{
+    var t = Model.Ticket;
+    var u = Model.Usuario;
+    ViewData["Title"] = $"Ticket #{t.Id}";
+}
+
+<div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+    <h1 class="h4 mb-0">#@t.Id · @t.Titulo</h1>
+    <span class="badge text-bg-@t.Estado.Color()">@t.Estado.Texto()</span>
+    @if (t.EstaVencido(Model.Ahora)) { <span class="badge text-bg-danger">Vencido</span> }
+    @if (t.Reaperturas > 0) { <span class="badge text-bg-warning">Reabierto ×@t.Reaperturas</span> }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <dl class="row small">
+            <dt class="col-sm-3">Creador</dt><dd class="col-sm-9">@t.Creador?.Nombre</dd>
+            <dt class="col-sm-3">Área</dt><dd class="col-sm-9">@(t.Area?.Nombre ?? "Sin asignar")</dd>
+            <dt class="col-sm-3">Ejecutor</dt><dd class="col-sm-9">@(t.Ejecutor?.Nombre ?? "—")</dd>
+            <dt class="col-sm-3">Creado</dt><dd class="col-sm-9">@t.CreadoEn.Local()</dd>
+            <dt class="col-sm-3">Vence</dt><dd class="col-sm-9">@t.VenceEn.Local()</dd>
+            @if (t.Resolucion is not null)
+            {
+                <dt class="col-sm-3">Resolución</dt><dd class="col-sm-9">@t.Resolucion</dd>
+            }
+        </dl>
+        <h2 class="h6">Descripción</h2>
+        <p style="white-space: pre-wrap">@t.Descripcion</p>
+
+        <h2 class="h6 mt-4">Evidencias</h2>
+        @if (t.Evidencias.Count == 0)
+        {
+            <p class="text-muted small">Sin evidencias.</p>
+        }
+        else
+        {
+            <ul class="list-group mb-3">
+                @foreach (var e in t.Evidencias.OrderBy(e => e.SubidaEn))
+                {
+                    <li class="list-group-item d-flex justify-content-between small">
+                        <a asp-action="Evidencia" asp-route-id="@t.Id" asp-route-evidenciaId="@e.Id">@e.NombreOriginal</a>
+                        <span class="text-muted">@Mapeos.Tamano(e.TamanoBytes) · @e.SubidaPor?.Nombre · @e.SubidaEn.Local()</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (t.PuedeAgregarEvidencia(u))
+        {
+            <form asp-action="SubirEvidencias" asp-route-id="@t.Id" method="post" enctype="multipart/form-data" class="d-flex gap-2">
+                <input type="file" name="archivos" multiple class="form-control form-control-sm" accept="@Model.ExtensionesPermitidas" required />
+                <button class="btn btn-outline-primary btn-sm text-nowrap">Subir</button>
+            </form>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        @* ── Acciones: solo se muestran las que el dominio permite a este usuario ── *@
+        @if (t.PuedeAsignar(u))
+        {
+            <form asp-action="Asignar" asp-route-id="@t.Id" method="post" class="card card-body mb-3">
+                <h2 class="h6">Asignar a área</h2>
+                <select name="areaId" class="form-select form-select-sm mb-2" required>
+                    <option value="">Selecciona…</option>
+                    @foreach (var a in Model.Areas)
+                    {
+                        <option value="@a.Id" selected="@(a.Id == t.AreaId)">@a.Nombre</option>
+                    }
+                </select>
+                <textarea name="comentario" rows="2" maxlength="@Ticket.ComentarioMax" class="form-control form-control-sm mb-2" placeholder="Comentario (opcional)"></textarea>
+                <button class="btn btn-primary btn-sm">Asignar</button>
+            </form>
+        }
+        @if (t.PuedeTomar(u))
+        {
+            <form asp-action="Tomar" asp-route-id="@t.Id" method="post" class="mb-3">
+                <button class="btn btn-primary">Tomar ticket</button>
+            </form>
+        }
+        @if (t.PuedeCerrar(u))
+        {
+            <form asp-action="Cerrar" asp-route-id="@t.Id" method="post" class="card card-body mb-3">
+                <h2 class="h6">Cerrar</h2>
+                <textarea name="resolucion" rows="3" maxlength="@Ticket.ComentarioMax" class="form-control form-control-sm mb-2" placeholder="¿Cómo se resolvió?" required></textarea>
+                <button class="btn btn-success btn-sm">Cerrar ticket</button>
+            </form>
+        }
+        @if (t.PuedeReabrir(u))
+        {
+            <form asp-action="Reabrir" asp-route-id="@t.Id" method="post" class="card card-body mb-3">
+                <h2 class="h6">Reabrir</h2>
+                <textarea name="motivo" rows="3" maxlength="@Ticket.ComentarioMax" class="form-control form-control-sm mb-2" placeholder="¿Por qué se reabre?" required></textarea>
+                <button class="btn btn-warning btn-sm">Reabrir ticket</button>
+            </form>
+        }
+
+        @* ── Traza: nunca se borra; al reabrir se conserva todo lo anterior ── *@
+        <h2 class="h6">Traza</h2>
+        <ol class="list-group list-group-numbered small">
+            @foreach (var m in t.Movimientos.OrderBy(m => m.Fecha).ThenBy(m => m.Id))
+            {
+                <li class="list-group-item">
+                    <div class="d-flex justify-content-between">
+                        <strong>@m.Tipo.Texto()</strong>
+                        <span class="text-muted">@m.Fecha.Local()</span>
+                    </div>
+                    <div class="text-muted">
+                        @(m.Usuario?.Nombre ?? "Sistema")
+                        @if (m.EstadoAnterior is not null && m.EstadoAnterior != m.EstadoNuevo)
+                        {
+                            <span>· @m.EstadoAnterior.Value.Texto() → @m.EstadoNuevo.Texto()</span>
+                        }
+                        @if (m.Area is not null) { <span>· @m.Area.Nombre</span> }
+                    </div>
+                    @if (m.Comentario is not null) { <div style="white-space: pre-wrap">@m.Comentario</div> }
+                </li>
+            }
+        </ol>
+    </div>
+</div>

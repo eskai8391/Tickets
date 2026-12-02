@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Infraestructura: EF Core + SQL Server, repositorios, LDAP y almacenamiento de archivos. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Tickets.Application\Tickets.Application.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="System.DirectoryServices.Protocols" />
+  </ItemGroup>
+</Project>
