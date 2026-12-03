@@ -14,8 +14,12 @@ public static class DependencyInjection
     public static IServiceCollection AddInfraestructura(this IServiceCollection services,
                                                         IConfiguration config, bool esDesarrollo)
     {
-        var cadena = config.GetConnectionString("Tickets")
-                     ?? throw new InvalidOperationException("Falta ConnectionStrings:Tickets (usa user-secrets en desarrollo).");
+        // Ojo: un valor null en appsettings.json llega como "" (no como null), por eso IsNullOrWhiteSpace
+        var cadena = config.GetConnectionString("Tickets");
+        if (string.IsNullOrWhiteSpace(cadena))
+            throw new InvalidOperationException(
+                "Falta ConnectionStrings:Tickets. En desarrollo configúrala con: " +
+                "dotnet user-secrets --project src/Tickets.Web set \"ConnectionStrings:Tickets\" \"<cadena>\"");
 
         services.AddDbContext<TicketsDbContext>(o => o.UseSqlServer(cadena, sql => sql.EnableRetryOnFailure()));
 
