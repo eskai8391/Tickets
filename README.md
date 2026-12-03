@@ -4,7 +4,7 @@ Aplicación web para levantar, revisar, asignar y atender tickets.
 ASP.NET Core MVC · .NET 9 · EF Core 9 · SQL Server · login LDAP.
 
 La explicación completa (por qué está hecho así y plan de trabajo) está en
-[`../../09-aspnet-tickets.md`](../../09-aspnet-tickets.md).
+`~/dev/guia-csharp/09-aspnet-tickets.md`.
 
 ## Estructura
 
@@ -30,7 +30,7 @@ Dependencias: `Web → Infrastructure → Application → Domain`. El dominio no
 ## Primera vez
 
 ```bash
-cd proyectos/Tickets
+cd ~/dev/tickets
 dotnet tool restore                      # instala dotnet-ef 9 (local al repo)
 
 # Cadena de conexión: fuera del código, en user-secrets
